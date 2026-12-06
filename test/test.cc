@@ -306,7 +306,13 @@ static void check_forward(const std::vector<std::string>& keys, bool coded) {
 	std::mt19937_64 rng(keys.size() * 31 + coded);
 	std::size_t pos = 0;
 	for (int i = 0; i < 20000; ++i) {
-		pos = rng() % 5 == 0 ? rng() % keys.size() : std::min<std::size_t>(keys.size() - 1, pos + rng() % (rng() % 4 ? 20 : 200));
+		if (rng() % 5 == 0) {
+			pos = rng() % keys.size();
+		} else {
+			const auto step = rng();
+			const auto span = rng() % 4 ? 20 : 200;
+			pos = std::min<std::size_t>(keys.size() - 1, pos + step % span);
+		}
 		std::string target = keys[pos];
 		switch (rng() % 4) {
 		case 1: target += '\0'; break;
@@ -625,7 +631,9 @@ int main() {
 			std::string k;
 			std::size_t len = 1 + rng() % 8;
 			for (std::size_t j = 0; j < len; ++j) { k.push_back(alphabet[rng() % alphabet.size()]); }
-			std::string v(rng() % (round % 7 == 0 ? 600 : 12), char('A' + rng() % 26));
+			const auto vlen = rng() % (round % 7 == 0 ? 600 : 12);
+			const auto vchar = char('A' + rng() % 26);
+			std::string v(vlen, vchar);
 			ref[k] = v;
 		}
 		check(ref, rng, alphabet, 200);
